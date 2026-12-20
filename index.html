@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경영학 문제은행</title>
+<meta name="claude:search" content="경영학 객관식 문제풀이 앱입니다. 과목을 누르면 그 과목에서 문제가 랜덤으로 나오고, 선지 순서도 매번 섞입니다. 정답 해설, 오답노트, 과목별 정답률을 볼 수 있고 CSV로 문제를 대량 추가할 수 있습니다. 퀴즈, 기출문제 풀이 앱과 비슷합니다.">
+<meta name="theme-color" content="#2447D6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EEF1F5;--surface:#FFFFFF;--ink:#16213B;--muted:#5E6A82;--line:#D5DBE5;
+  --accent:#2447D6;--accent-ink:#FFFFFF;--ok:#14794B;--okbg:#E2F4EA;--bad:#B3281F;--badbg:#FBE7E4;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151F;--surface:#18202E;--ink:#E8ECF4;--muted:#9AA6BD;--line:#2B364A;
+    --accent:#7C9BFF;--accent-ink:#0E1424;--ok:#5FD39B;--okbg:#14352A;--bad:#FF8A80;--badbg:#3B1D1B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151F;--surface:#18202E;--ink:#E8ECF4;--muted:#9AA6BD;--line:#2B364A;
+  --accent:#7C9BFF;--accent-ink:#0E1424;--ok:#5FD39B;--okbg:#14352A;--bad:#FF8A80;--badbg:#3B1D1B;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 26px/1.3 "Gowun Batang",serif;margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{width:100%;padding:14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px}
+.ghost{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.wide{width:100%;margin-top:10px;padding:14px;font-weight:700}
+.rec{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+.list{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .main{flex:1;text-align:left;padding:14px 16px;border:0;background:none}
+.row .name{font-weight:700;font-size:17px}
+.row .meta{font-size:13px;color:var(--muted)}
+.row .wrong{border:0;border-left:1px solid var(--line);background:none;padding:0 14px;color:var(--bad);font-size:14px;font-weight:500}
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+details p,details li{font-size:14px;color:var(--muted)}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px;word-break:keep-all}
+textarea{width:100%;min-height:110px;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,monospace}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.msg{font-size:14px;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:14px;color:var(--muted)}
+.top button{border:0;background:none;color:var(--muted);padding:6px 0}
+.tag{display:inline-block;font-size:13px;color:var(--accent);font-weight:700;margin-bottom:8px}
+.q{font:400 20px/1.7 "Gowun Batang",serif;margin:0 0 18px;word-break:keep-all}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.opt .n{flex:none;font-weight:700;color:var(--muted)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.exp{margin:16px 0;padding:14px;border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;font-size:15px}
+.exp b.ok{color:var(--ok)}.exp b.no{color:var(--bad)}
+.score{font:700 56px/1.2 "Gowun Batang",serif;margin:24px 0 4px}
+.empty{padding:16px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== 샘플 문제 (과목, 문제, [선지들], 정답번호, 해설) =====
+// questions.csv 파일이 없을 때만 보이는 예비 샘플입니다. 실제 문제는 questions.csv에 넣으세요.
+var SAMPLE=[
+["경영학원론","테일러의 과학적 관리법에서 가장 강조한 것은?",["시간·동작 연구를 통한 표준 작업량 설정","호손 실험을 통한 비공식 조직의 발견","관료제에 기반한 계층 구조 확립","인간관계 중심의 동기부여"],1,"테일러는 시간·동작 연구로 표준 작업량을 정하고 차등 성과급을 적용했습니다."],
+["경영학원론","매슬로우의 욕구 5단계 중 가장 상위 단계는?",["생리적 욕구","안전의 욕구","존경의 욕구","자아실현의 욕구"],4,"하위부터 생리, 안전, 사회적, 존경, 자아실현 순서입니다."],
+["경영학원론","허즈버그 2요인 이론에서 '동기요인'에 해당하는 것은?",["급여 수준","회사 정책","성취감","작업 환경"],3,"급여·정책·작업환경은 위생요인이고, 성취감·인정·책임감이 동기요인입니다."],
+["경영학원론","SWOT 분석에서 기업 내부환경을 분석하는 요소는?",["기회와 위협","강점과 약점","강점과 기회","약점과 위협"],2,"강점(S)·약점(W)은 내부, 기회(O)·위협(T)은 외부환경입니다."],
+["마케팅","시장세분화, 표적시장 선정, 포지셔닝으로 이어지는 마케팅 전략 과정은?",["STP","4P","SWOT","BCG"],1,"Segmentation, Targeting, Positioning의 약자입니다."],
+["마케팅","마케팅 믹스 4P에 해당하지 않는 것은?",["제품(Product)","가격(Price)","촉진(Promotion)","사람(People)"],4,"4P는 제품·가격·유통·촉진입니다. 사람(People)은 서비스 마케팅의 7P에 추가되는 요소입니다."],
+["마케팅","제품수명주기에서 매출 성장률이 둔화되고 경쟁이 가장 치열한 단계는?",["도입기","성장기","성숙기","쇠퇴기"],3,"성숙기에는 시장이 포화되어 경쟁이 심해지고 이익 증가세가 꺾입니다."],
+["마케팅","소비자에게 직접 광고해 수요가 유통업체를 끌어당기도록 하는 전략은?",["푸시(Push) 전략","풀(Pull) 전략","집중화 전략","원가우위 전략"],2,"풀 전략은 소비자 수요를 만들어 유통을 움직이고, 푸시 전략은 유통업체를 통해 밀어냅니다."],
+["재무관리","순현재가치(NPV)법에서 투자안을 채택하는 기준은?",["NPV가 0보다 작을 때","NPV가 0보다 클 때","NPV가 1보다 클 때","NPV가 투자액과 같을 때"],2,"NPV가 0보다 크면 기업가치를 높이므로 채택합니다."],
+["재무관리","이자율이 연 10%일 때, 1년 뒤 110만원의 현재가치는?",["99만원","100만원","110만원","121만원"],2,"PV = 110 ÷ 1.10 = 100만원입니다."],
+["재무관리","베타(β)가 1보다 큰 주식의 의미로 옳은 것은?",["시장보다 변동성이 작다","시장과 움직임이 반대다","시장보다 변동성이 크다","무위험자산과 같다"],3,"베타가 1보다 크면 시장 수익률 변동에 더 민감하게 움직입니다."],
+["재무관리","유동비율을 구하는 식은?",["유동자산 ÷ 유동부채","유동부채 ÷ 유동자산","부채 ÷ 자기자본","당기순이익 ÷ 매출액"],1,"유동비율은 단기 지급능력을 나타내며 유동자산÷유동부채로 계산합니다."]
+];
+
+// ===== 저장소 (폰 브라우저에 저장, 실패해도 동작) =====
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var rec=load("qz_rec",{});
+// 문제별 풀이 기록: rec[문제id]={c:맞힌 횟수, t:푼 횟수}. 정답률 80% 이하면 '자주 틀리는 문제'
+function isWeak(id){var r=rec[id];return !!r&&r.t>0&&r.c*5<=r.t*4}
+
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "q"+(h>>>0).toString(36)}
+function mk(s,q,o,a,e){return{id:hash(s+"|"+q),s:s,q:q,o:o,a:a-1,e:e||""}}
+var BANK=null;
+function all(){
+  if(!BANK)BANK=SAMPLE.map(function(r){return mk(r[0],r[1],r[2],r[3],r[4])});
+  return BANK;
+}
+function subjects(){var l=[];all().forEach(function(x){if(l.indexOf(x.s)<0)l.push(x.s)});return l}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var app=document.getElementById("app"), S=null, NUM=["①","②","③","④","⑤"];
+
+// ===== 홈 =====
+function home(msg){
+  var qs=all(), subs=subjects(), h="";
+  h+='<h1>경영학 문제은행</h1><p class="sub">총 '+qs.length+'문제 · 과목 '+subs.length+'개</p>';
+  h+='<button class="primary" data-act="start" data-s="*">전체 과목 섞어서 풀기</button>';
+  var tw=qs.filter(function(x){return isWeak(x.id)}).length;
+  if(tw)h+='<button class="ghost wide" data-act="wrong" data-s="*">자주 틀리는 문제만 풀기 ('+tw+')</button>';
+  h+='<div class="list">';
+  subs.forEach(function(s){
+    var n=qs.filter(function(x){return x.s===s}).length;
+    var w=qs.filter(function(x){return x.s===s&&isWeak(x.id)}).length;
+    h+='<div class="row"><button class="main" data-act="start" data-s="'+esc(s)+'"><div class="name">'+esc(s)+'</div><div class="meta">'+n+'문제</div></button>';
+    if(w)h+='<button class="wrong" data-act="wrong" data-s="'+esc(s)+'">자주 틀림 '+w+'</button>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="actions"><button class="ghost" data-act="resetrec">풀이 기록 초기화</button></div><div class="msg" id="msg">'+(msg||'')+'</div>';
+  app.innerHTML=h;
+}
+
+// ===== CSV 가져오기 =====
+function parseTable(t){
+  var d=t.indexOf("\t")>=0&&t.split("\n")[0].indexOf("\t")>=0?"\t":",";
+  var rows=[],r=[],f="",q=false;
+  t=t.replace(/^\uFEFF/,"");
+  for(var i=0;i<t.length;i++){
+    var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===d){r.push(f);f=""}
+    else if(c==="\n"){r.push(f);rows.push(r);r=[];f=""}
+    else if(c!=="\r")f+=c;
+  }
+  if(f!==""||r.length){r.push(f);rows.push(r)}
+  return rows;
+}
+function fromRows(rows){
+  var map={};
+  rows.forEach(function(r){
+    if(r.length<4)return;
+    var sb=(r[0]||"").trim(), q=(r[1]||"").trim();
+    var opts=r.slice(2,7).map(function(x){return(x||"").trim()});
+    while(opts.length&&!opts[opts.length-1])opts.pop();
+    var a=parseInt(r[7],10);
+    if(!sb||!q||isNaN(a)||opts.length<2||a<1||a>opts.length||opts.indexOf("")>=0)return;
+    var x=mk(sb,q,opts,a,(r[8]||"").trim());
+    map[x.id]=x;
+  });
+  return Object.keys(map).map(function(k){return map[k]});
+}
+
+// ===== 퀴즈 =====
+function start(subject,mode){
+  var pool=all().filter(function(x){
+    if(subject!=="*"&&x.s!==subject)return false;
+    return mode==="wrong"?isWeak(x.id):true;
+  });
+  if(!pool.length){home("풀 문제가 없습니다.");return}
+  S={subject:subject,mode:mode,queue:shuffle(pool),i:0,ok:0,done:0};
+  show();
+}
+function show(){
+  var x=S.queue[S.i], order=shuffle(x.o.map(function(_,k){return k}));
+  S.cur={x:x,order:order,answered:false};
+  var h='<div class="top"><button data-act="home">← 처음으로</button><span>'+(S.mode==="wrong"?'자주 틀리는 문제':'')+'</span></div>';
+  h+='<span class="tag">'+esc(x.s)+'</span><p class="q">'+esc(x.q)+'</p>';
+  order.forEach(function(k,p){h+='<button class="opt" data-act="pick" data-k="'+k+'"><span class="n">'+NUM[p]+'</span><span>'+esc(x.o[k])+'</span></button>'});
+  h+='<div id="after"></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+}
+function pick(k){
+  var c=S.cur;if(c.answered)return;c.answered=true;
+  var x=c.x, right=(k===x.a);
+  document.querySelectorAll(".opt").forEach(function(b){
+    b.disabled=true;var bk=+b.getAttribute("data-k");
+    if(bk===x.a)b.classList.add("ok");else if(bk===k)b.classList.add("no");
+  });
+  var r=rec[x.id]||{c:0,t:0};r.t++;if(right)r.c++;rec[x.id]=r;
+  save("qz_rec",rec);
+  S.done++;if(right)S.ok++;
+  var last=S.i>=S.queue.length-1;
+  var pos=c.order.indexOf(x.a);
+  document.getElementById("after").innerHTML=
+    '<div class="exp"><b class="'+(right?'ok':'no')+'">'+(right?'정답입니다.':'오답입니다. 정답은 '+NUM[pos]+'번')+'</b>'+(x.e?'<br>'+esc(x.e):'')+'<span class="rec">이 문제 기록: '+r.t+'번 중 '+r.c+'번 정답'+(isWeak(x.id)?' · 자주 틀리는 문제':'')+'</span></div>'+
+    '<button class="primary" data-act="next">'+(last?'결과 보기':'다음 문제')+'</button>';
+  document.getElementById("after").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function next(){S.i++;if(S.i>=S.queue.length)result();else show()}
+function result(){
+  app.innerHTML='<div class="top"><button data-act="home">← 처음으로</button><span></span></div><h1>풀이 결과</h1><div class="score">'+S.ok+' / '+S.done+'</div><p class="sub">'+S.done+'문제 중 '+S.ok+'문제를 맞혔습니다</p>'+
+    '<button class="primary" data-act="again">같은 범위 다시 풀기</button><div class="actions"><button class="ghost" data-act="home">과목 선택으로</button></div>';
+  window.scrollTo(0,0);
+}
+
+app.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var a=b.getAttribute("data-act"), s=b.getAttribute("data-s");
+  if(a==="start")start(s,"all");
+  else if(a==="wrong")start(s,"wrong");
+  else if(a==="pick")pick(+b.getAttribute("data-k"));
+  else if(a==="next")next();
+  else if(a==="again")start(S.subject,S.mode);
+  else if(a==="home")home();
+  else if(a==="resetrec"){if(b.getAttribute("data-sure")!=="1"){b.setAttribute("data-sure","1");b.textContent="한 번 더 누르면 초기화됩니다";return}rec={};save("qz_rec",rec);home("풀이 기록을 초기화했습니다.")}
+});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}})}
+app.innerHTML='<p class="sub">문제를 불러오는 중…</p>';
+fetch("questions.csv",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var q=fromRows(parseTable(t));if(q.length)BANK=q}).catch(function(){}).then(function(){home()});
+</script>
+</body>
+</html>
