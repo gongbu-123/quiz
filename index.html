@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>경영학 문제은행</title>
-<meta name="claude:search" content="경영학 객관식 문제풀이 앱입니다. 과목을 누르면 그 과목에서 문제가 랜덤으로 나오고, 선지 순서도 매번 섞입니다. 정답 해설, 오답노트, 과목별 정답률을 볼 수 있고 CSV로 문제를 대량 추가할 수 있습니다. 퀴즈, 기출문제 풀이 앱과 비슷합니다.">
+<title>코레일 시험준비</title>
+<meta name="claude:search" content="코레일 시험준비용 객관식 문제풀이 앱입니다. 과목을 누르면 그 과목에서 문제가 랜덤으로 나오고, 선지 순서도 매번 섞입니다. 정답 해설과 문제별 풀이 기록이 있고, 정답률 80% 이하인 문제만 따로 모아 풀 수 있습니다. 퀴즈, 기출문제 풀이 앱과 비슷합니다.">
 <meta name="theme-color" content="#2447D6">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -114,7 +114,7 @@ var app=document.getElementById("app"), S=null, NUM=["①","②","③","④","�
 // ===== 홈 =====
 function home(msg){
   var qs=all(), subs=subjects(), h="";
-  h+='<h1>경영학 문제은행</h1><p class="sub">총 '+qs.length+'문제 · 과목 '+subs.length+'개</p>';
+  h+='<h1>코레일 시험준비</h1><p class="sub">총 '+qs.length+'문제 · 과목 '+subs.length+'개</p>';
   h+='<button class="primary" data-act="start" data-s="*">전체 과목 섞어서 풀기</button>';
   var tw=qs.filter(function(x){return isWeak(x.id)}).length;
   if(tw)h+='<button class="ghost wide" data-act="wrong" data-s="*">자주 틀리는 문제만 풀기 ('+tw+')</button>';
@@ -148,16 +148,16 @@ function parseTable(t){
   return rows;
 }
 function fromRows(rows){
+  // 열 순서: 번호, 과목, 문제, 선지1~5, 정답번호, 해설  (기록은 '번호'에 붙습니다)
   var map={};
   rows.forEach(function(r){
-    if(r.length<4)return;
-    var sb=(r[0]||"").trim(), q=(r[1]||"").trim();
-    var opts=r.slice(2,7).map(function(x){return(x||"").trim()});
+    if(r.length<5)return;
+    var no=(r[0]||"").trim(), sb=(r[1]||"").trim(), q=(r[2]||"").trim();
+    var opts=r.slice(3,8).map(function(x){return(x||"").trim()});
     while(opts.length&&!opts[opts.length-1])opts.pop();
-    var a=parseInt(r[7],10);
-    if(!sb||!q||isNaN(a)||opts.length<2||a<1||a>opts.length||opts.indexOf("")>=0)return;
-    var x=mk(sb,q,opts,a,(r[8]||"").trim());
-    map[x.id]=x;
+    var a=parseInt(r[8],10);
+    if(!no||!sb||!q||isNaN(a)||opts.length<2||a<1||a>opts.length||opts.indexOf("")>=0)return;
+    map["n"+no]={id:"n"+no,s:sb,q:q,o:opts,a:a-1,e:(r[9]||"").trim()};
   });
   return Object.keys(map).map(function(k){return map[k]});
 }

@@ -1,6 +1,6 @@
 {
-  "name": "경영학 문제은행",
-  "short_name": "문제은행",
+  "name": "코레일 시험준비",
+  "short_name": "코레일 시험",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
